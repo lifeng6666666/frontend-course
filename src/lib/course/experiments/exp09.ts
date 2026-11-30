@@ -126,36 +126,43 @@ export const EXPERIMENT_9: Experiment = {
   badge: "浏览器内转译",
   title: "实验 9 · 任务应用 UI 升级：Tailwind、暗色模式与可访问性",
   intro:
-    "沙箱里预装了 Tailwind 的浏览器版：原子类即时生效，不需要构建步骤。三步升级任务应用的外观，同时补上可访问性短板。",
+    "沙箱里预装了 Tailwind 的浏览器版：原子类即时生效，不需要构建步骤。三步逐节实操正文：① 9.2/9.3/9.4 原子类逐节加法 → ② 9.5 暗色孪生类 → ③ 9.6 可访问性。",
   tasks: [
-    "步骤①：把 TODO 卡片补上 border-dashed border-zinc-300 opacity-60，观察「待办」的视觉感从哪来",
-    "步骤②：先点「切换暗色」看看那张缺孪生类的按钮变成了什么——然后给它补上 dark: 类",
-    "步骤③：只用 Tab 键（和 Enter）操作一遍任务列表，确认每一步焦点可见",
+    "步骤①（9.2/9.3/9.4）：读 TaskCard 里 p-4、rounded-xl、text-base、flex items-center 这些类，说出每个对应第 3 章的哪条属性；再把 TODO 卡片补上 border-dashed border-zinc-300 opacity-60",
+    "步骤②（9.5）：先点「切换暗色」看看那张缺孪生类的按钮变成了什么——然后给它补上 dark: 类，再验证每个颜色类是否都有了孪生类",
+    "步骤③（9.6）：只用 Tab 键（和 Enter）操作一遍任务列表，确认每一步焦点可见（focus:ring）",
     "步骤③：给 aria-pressed 传 true/false 让它反映按钮真实状态（改完用暗色模式验证无报错）",
   ],
   steps: [
     {
       id: "step1",
       label: "① 原子类初见",
-      brief: "传统 CSS：起类名、写规则、防冲突。Tailwind：直接组合 p-4 / rounded-xl / shadow-sm 这些原子类。先读 TaskCard，再完成 TODO。",
+      brief:
+        "预期效果：一张完整的 Tailwind 任务卡片（正文 9.2 盒模型 → 9.3 排版配色 → 9.4 Flex 的逐节加法成果）。逐个类名对照第 3 章：p-4=padding、rounded-xl=border-radius、flex items-center justify-between=Flex 三行 CSS。完成后做 TODO。",
       code: STEP1_BODY,
       mode: "tailwind",
     },
     {
       id: "step2",
       label: "② 暗色模式",
-      brief: "核心机制只有一行：document.documentElement.classList.toggle(\"dark\", next)。dark: 前缀的类全部随之联动。",
+      brief:
+        "预期效果：点「切换暗色」全页变暗，但那张缺孪生类的按钮仍然亮着（正文 9.5）。补上 TODO 后复跑验证——每个颜色类配一个 dark: 孪生类，就是暗色模式的全部工作量。",
       code: STEP2_BODY,
       mode: "tailwind",
     },
     {
       id: "step3",
       label: "③ 可访问性",
-      brief: "三处改动：用 button 而不是 div、加 aria-label/aria-pressed、加 focus:ring。可访问性不是附加题，是成本极低的基本功。",
+      brief:
+        "预期效果：只用 Tab 键就能走完整个列表，每个按钮焦点框清晰、Enter 可勾选（正文 9.6 三纪律）。三处改动：用 button 而不是 div、加 aria-label/aria-pressed、加 focus:ring。",
       code: STEP3_BODY,
       mode: "tailwind",
     },
   ],
-  files: [{ name: "todo-tailwind.jsx", content: STEP2_BODY }],
-  readme: "第 9 章参考答案（暗色模式版）。真实工程中 Tailwind 通过 PostCSS 集成，见项目二复盘的 Vite 工程包。",
+  files: [
+    { name: "tailwind-cards.jsx", content: STEP1_BODY },
+    { name: "todo-tailwind.jsx", content: STEP2_BODY },
+    { name: "a11y-todo.jsx", content: STEP3_BODY },
+  ],
+  readme: "第 9 章三步的参考答案。真实工程中 Tailwind 通过 PostCSS 集成，见项目二复盘的 Vite 工程包。",
 };

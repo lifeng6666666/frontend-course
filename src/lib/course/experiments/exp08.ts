@@ -1,5 +1,96 @@
 import type { Experiment } from "./types";
 
+// 步骤① 对应正文 8.1（useState 与函数式更新）+ 8.2（不可变三件套）
+const USESTATE_BODY = `import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+
+function App() {
+  // useState 返回一对：当前值 + 修改函数。修改函数被调用后 React 会重新渲染
+  const [todos, setTodos] = useState([
+    { id: 1, text: "学会 useState", done: false },
+    { id: 2, text: "学会不可变更新", done: true },
+  ]);
+  const [input, setInput] = useState("");
+
+  function addTodo() {
+    if (!input.trim()) return;
+    // 不可变更新三件套：concat 加、map 改、filter 删
+    // TODO 1：添加一条 { id: Date.now(), text: input, done: false }
+  }
+
+  function toggleTodo(id) {
+    // TODO 2：把对应条目的 done 取反（map + 三元表达式）
+    // 提示：todo.id === id ? { ...todo, done: !todo.done } : todo
+  }
+
+  const doneCount = todos.filter((t) => t.done).length;
+
+  return (
+    <div>
+      <h2>任务清单 · useState</h2>
+      <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="回车添加" />
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id} onClick={() => toggleTodo(t.id)} style={{ cursor: "pointer" }}>
+            <span style={t.done ? { textDecoration: "line-through", color: "#9ca3af" } : null}>
+              {t.done ? "☑ " : "☐ "}{t.text}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p>已完成 {doneCount} / {todos.length}</p>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);`;
+
+// 步骤② 对应正文 8.3：useEffect 副作用 + localStorage 持久化
+const USEEFFECT_BODY = `import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+function App() {
+  const [todos, setTodos] = useState(() => {
+    // 初始化函数只执行一次：先把上次存的读出来
+    try {
+      return JSON.parse(localStorage.getItem("todos")) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  // 副作用：把 todos 同步到 localStorage
+  // 依赖数组 [todos] 的含义：「只有 todos 变了，这个副作用才重新执行」
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+    console.log("已保存", todos.length, "条任务");
+  }, [todos]);
+
+  function addTodo() {
+    const text = "任务 " + (todos.length + 1);
+    setTodos(todos.concat({ id: Date.now(), text, done: false }));
+  }
+
+  return (
+    <div>
+      <h2>任务清单 · localStorage 持久化</h2>
+      <button onClick={addTodo}>加一条任务</button>
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id}>{t.text}{t.done ? " ✓" : ""}</li>
+        ))}
+      </ul>
+      <p style={{ color: "#6b7280", fontSize: 13 }}>
+        现在点几次「加一条任务」，然后点击预览窗格右上角的「运行」刷新整个沙箱——
+        任务还在吗？在，因为 localStorage 存住了它们。
+      </p>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);`;
+
+// 步骤③ 对应正文 8.4：手造 30 行 hash 路由（读地址 → 查表 → 换内容）
 const HASH_ROUTER = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -49,94 +140,7 @@ const HASH_ROUTER = `<!DOCTYPE html>
 </html>
 `;
 
-const USESTATE_BODY = `import React, { useState } from "react";
-import { createRoot } from "react-dom/client";
-
-function App() {
-  // useState 返回一对：当前值 + 修改函数。修改函数被调用后 React 会重新渲染
-  const [todos, setTodos] = useState([
-    { id: 1, text: "学会 useState", done: false },
-    { id: 2, text: "学会不可变更新", done: true },
-  ]);
-  const [input, setInput] = useState("");
-
-  function addTodo() {
-    if (!input.trim()) return;
-    // 不可变更新三件套：concat 加、map 改、filter 删
-    // TODO 1：添加一条 { id: Date.now(), text: input, done: false }
-  }
-
-  function toggleTodo(id) {
-    // TODO 2：把对应条目的 done 取反（map + 三元表达式）
-    // 提示：todo.id === id ? { ...todo, done: !todo.done } : todo
-  }
-
-  const doneCount = todos.filter((t) => t.done).length;
-
-  return (
-    <div>
-      <h2>任务清单 · useState</h2>
-      <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="回车添加" />
-      <ul>
-        {todos.map((t) => (
-          <li key={t.id} onClick={() => toggleTodo(t.id)} style={{ cursor: "pointer" }}>
-            <span style={t.done ? { textDecoration: "line-through", color: "#9ca3af" } : null}>
-              {t.done ? "☑ " : "☐ "}{t.text}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p>已完成 {doneCount} / {todos.length}</p>
-    </div>
-  );
-}
-
-createRoot(document.getElementById("root")).render(<App />);`;
-
-const USEEFFECT_BODY = `import React, { useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
-
-function App() {
-  const [todos, setTodos] = useState(() => {
-    // 初始化函数只执行一次：先把上次存的读出来
-    try {
-      return JSON.parse(localStorage.getItem("todos")) || [];
-    } catch {
-      return [];
-    }
-  });
-
-  // 副作用：把 todos 同步到 localStorage
-  // 依赖数组 [todos] 的含义：「只有 todos 变了，这个副作用才重新执行」
-  useEffect(() => {
-    localStorage.setItem("todos", JSON.stringify(todos));
-    console.log("已保存", todos.length, "条任务");
-  }, [todos]);
-
-  function addTodo() {
-    const text = "任务 " + (todos.length + 1);
-    setTodos(todos.concat({ id: Date.now(), text, done: false }));
-  }
-
-  return (
-    <div>
-      <h2>任务清单 · localStorage 持久化</h2>
-      <button onClick={addTodo}>加一条任务</button>
-      <ul>
-        {todos.map((t) => (
-          <li key={t.id}>{t.text}{t.done ? " ✓" : ""}</li>
-        ))}
-      </ul>
-      <p style={{ color: "#6b7280", fontSize: 13 }}>
-        现在点几次「加一条任务」，然后点击预览窗格右上角的「运行」刷新整个沙箱——
-        任务还在吗？在，因为 localStorage 存住了它们。
-      </p>
-    </div>
-  );
-}
-
-createRoot(document.getElementById("root")).render(<App />);`;
-
+// 步骤④ 对应正文 8.5：把手写路由映射到 React Router
 const ROUTER_BODY = `import React, { useState } from "react";
 import { HashRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
 import { createRoot } from "react-dom/client";
@@ -188,47 +192,53 @@ export const EXPERIMENT_8: Experiment = {
   badge: "浏览器内转译",
   title: "实验 8 · Hooks、手写路由与 React Router",
   intro:
-    "四步：①手写一个 30 行的 hash 路由，看懂 SPA「地址变、页面不刷新」的原理；②用 useState 完成任务清单；③用 useEffect 加上 localStorage 持久化；④升级到工业级的 React Router。",
+    "四步，逐节实操正文：① 8.1/8.2 用 useState 与不可变三件套完成增删改；② 8.3 用 useEffect 加上 localStorage 持久化；③ 8.4 手写一个 30 行的 hash 路由；④ 8.5 升级到工业级的 React Router。四步连起来，就是第 6 章待办清单的完整进化史。",
   tasks: [
-    "步骤①：点导航切换三个页面，注意地址栏的 # 与页面的无刷新变化；把地址改成 #/none 看看 404 分支",
-    "步骤②：完成 TODO 1（concat 添加）和 TODO 2（map 改 done）",
-    "步骤③：点几次按钮后点「运行」刷新沙箱，验证 localStorage 持久化生效",
-    "步骤④：对照步骤①的手写路由找对应关系：routes 表 ↔ <Routes>；render() ↔ 自动重渲染；active 高亮 ↔ NavLink",
+    "步骤①（8.1/8.2）：完成 TODO 1（concat 添加）和 TODO 2（map 改 done）——体会「不可变更新」与第 6 章 render() 的分工差异",
+    "步骤②（8.3）：点几次按钮后点「运行」刷新沙箱，验证 localStorage 持久化生效；数一数控制台里「已保存」打印了几次，为什么",
+    "步骤③（8.4）：点导航切换三个页面，注意地址栏的 # 与页面的无刷新变化；把地址改成 #/none 看看 404 分支",
+    "步骤④（8.5）：对照步骤③的手写路由找对应关系：routes 表 ↔ <Routes>；render() ↔ 自动重渲染；active 高亮 ↔ NavLink",
   ],
   steps: [
     {
       id: "step1",
-      label: "① 手写 hash 路由",
-      brief: "整个 SPA 只有一份 HTML，所谓「换页」不过是监听 hashchange、查表、换 innerHTML。第 8.3 节会把它逐行拆解。",
-      code: HASH_ROUTER,
-    },
-    {
-      id: "step2",
-      label: "② useState 任务清单",
-      brief: "TODO 1、2 都在改数据的位置。写完点任务条目试试切换完成状态——UI 的勾选样式是数据驱动的，没有一行手动改 DOM。",
+      label: "① useState 与不可变更新",
+      brief:
+        "预期效果：补全两个 TODO 后，可以添加任务、点击条目切换完成状态（正文 8.1/8.2）。UI 的勾选样式是数据驱动的，没有一行手动改 DOM——对比第 6 章命令式版本感受差异。",
       code: USESTATE_BODY,
       mode: "react",
     },
     {
-      id: "step3",
-      label: "③ useEffect 持久化",
-      brief: "重点看 useEffect 的依赖数组 [todos]。控制台会打印每次保存——数一数：一次添加触发了几次保存？为什么？",
+      id: "step2",
+      label: "② useEffect 持久化",
+      brief:
+        "预期效果：点几次「加一条任务」后点「运行」刷新沙箱，任务还在（正文 8.3）。控制台会打印每次保存——数一数一次添加触发了几次保存，想想为什么。",
       code: USEEFFECT_BODY,
       mode: "react",
     },
     {
+      id: "step3",
+      label: "③ 手写 hash 路由",
+      brief:
+        "预期效果：点导航切换三个页面，地址栏 # 变化但页面从不刷新；#/none 显示 404（正文 8.4）。整个 SPA 只有一份 HTML，所谓「换页」不过是读地址、查表、换内容。",
+      code: HASH_ROUTER,
+    },
+    {
       id: "step4",
       label: "④ React Router 多页",
-      brief: "工业级路由把你手写的三件事全部组件化了。对照任务清单第 4 条做映射，这一步做下来，路由就再也不是黑盒。",
+      brief:
+        "预期效果：同样的三个页面、同样的 # 地址，全部组件化（正文 8.5）。对照任务清单第 4 条做映射，这一步做下来，路由就再也不是黑盒。",
       code: ROUTER_BODY,
       mode: "react",
     },
   ],
   files: [
-    { name: "hash-router.html", content: HASH_ROUTER },
     { name: "todo-hooks.jsx", content: USESTATE_BODY },
+    { name: "todo-persist.jsx", content: USEEFFECT_BODY },
+    { name: "hash-router.html", content: HASH_ROUTER },
     { name: "todo-router.jsx", content: ROUTER_BODY },
   ],
-  readme: "hash-router.html 双击可打开；两个 .jsx 参考答案用于 Vite 工程。",
+  readme:
+    "hash-router.html 双击可打开；三个 .jsx 参考答案用于 Vite 工程（或粘进本实验编辑器运行）。",
   console: true,
 };

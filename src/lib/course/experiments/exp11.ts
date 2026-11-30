@@ -123,11 +123,11 @@ export const EXPERIMENT_11: Experiment = {
   badge: "真实鉴权流程",
   title: "实验 11 · 登录 → 拿 Token → 调受保护接口",
   intro:
-    "课程站实现了真实的 JWT 鉴权：/api/auth/login 签发 Token，/api/me 校验 Token。整个流程与真实项目完全一致——先登录，再带着 Token 敲受保护的门，并亲眼看看不带 Token、伪造 Token 时的下场。",
+    "课程站实现了真实的 JWT 鉴权：/api/auth/login 签发 Token，/api/me 校验 Token。两步逐节实操正文：① 11.3 登录换 Token（亲手拆开 JWT）→ ② 11.4 受保护接口的三种结局（401 / 200 / 伪造 401）。流程与真实项目完全一致。",
   tasks: [
-    "步骤①：用 demo / demo123 登录，把返回的 JWT 三段结构抄到笔记本上",
+    "步骤①（11.3）：用 demo / demo123 登录，把返回的 JWT 三段结构抄到笔记本上（PAYLOAD 里能看到什么？）",
     "步骤①：故意把密码改成 demo456 再登录，在网络面板确认 401 与错误信息",
-    "步骤②：依次点三个按钮，在网络面板对比三次 /api/me 请求的响应状态码（401 / 200 / 401）",
+    "步骤②（11.4）：依次点三个按钮，在网络面板对比三次 /api/me 请求的响应状态码（401 / 200 / 401）",
     "步骤②：想一想：伪造 Token 为什么会被识破？（答案：签名段对不上，服务器一算就露馅）",
     "思考：Token 存在 localStorage 里，关掉浏览器再打开还在——那「退出登录」该怎么实现？（清掉它）",
   ],
@@ -135,13 +135,15 @@ export const EXPERIMENT_11: Experiment = {
     {
       id: "step1",
       label: "① 登录换取 Token",
-      brief: "完成 TODO 1 后，Token 就存进了 localStorage。仔细读控制台打印的三段结构——JWT 没有魔法，只是「内容 + 签名」。",
+      brief:
+        "预期效果：登录成功后输出区展开 JWT 的三段结构（正文 11.3）；把密码改成 demo456 再登录，网络面板出现 401。完成 TODO 1 后 Token 存进 localStorage——JWT 没有魔法，只是「内容 + 签名」。",
       code: STEP1_BODY,
     },
     {
       id: "step2",
       label: "② 受保护接口的三种结局",
-      brief: "不带 Token → 401；带真 Token → 200 并返回用户信息；带伪造 Token → 401。三种结局都去网络面板核对一遍。",
+      brief:
+        "预期效果：不带 Token → 401；带真 Token → 200 并返回用户信息；带伪造 Token → 401（正文 11.4）。三种结局都去网络面板核对，然后读正文里的 authFetch 封装——这三件事它都替你做了。",
       code: STEP2_BODY,
     },
   ],

@@ -166,7 +166,7 @@ export const EXPERIMENT_3: Experiment = {
   badge: "真实浏览器渲染",
   title: "实验 3 · 给作品集上样式：盒模型、Flex、Grid 与响应式",
   intro:
-    "四步走：先亲眼看清盒模型，再亲手写 Flex 导航栏和 Grid 作品网格，最后用媒体查询完成响应式挑战。右上角的宽度按钮用来模拟不同设备。",
+    "四步走，每步对应正文一节，改几行代码就运行一次：①观察盒模型（3.4 节）→ ② Flex 导航栏（3.6 节）→ ③ Grid 作品网格（3.7 节）→ ④ 响应式挑战（3.8 节）。右上角的宽度按钮用来模拟不同设备。",
   tasks: [
     "步骤①：把 .sized 两个盒子的 box-sizing 对调，观察宽度变化",
     "步骤②：完成 TODO 1、2，让 logo 靠左、链接靠右、间距 20px",
@@ -178,25 +178,25 @@ export const EXPERIMENT_3: Experiment = {
     {
       id: "step1",
       label: "① 盒模型观察",
-      brief: "两个 width:200px 的盒子为什么一个 246px 一个 200px？box-sizing 是元凶。任务：把两者的 class 对调一下，点「运行」验证你理解了。",
+      brief: "预期效果：两个 width:200px 的盒子一个 246px、一个 200px。把两个 div 的 class 对调，点「运行」——宽度数字跟着对调，就说明你理解了 box-sizing（正文 3.4 节）。",
       code: STEP1_CODE,
     },
     {
       id: "step2",
       label: "② Flex 导航栏",
-      brief: "导航栏现在挤在左边。完成两个 TODO：justify-content 用哪个值能让两边分开？gap 能一次给所有子项加间距。",
+      brief: "预期效果：改完后 logo 靠左、三个链接靠右、链接之间有 20px 间隙。TODO 1 用 justify-content: space-between（正文 3.6 第 3 步），TODO 2 加 gap: 20px（第 5 步）。",
       code: STEP2_CODE,
     },
     {
       id: "step3",
       label: "③ Grid 作品网格",
-      brief: "现在固定两列。改用 repeat(auto-fill, minmax(200px, 1fr))，让浏览器自己决定几列——这是 Grid 最常用的响应式套路。",
+      brief: "预期效果：5 张卡片随预览宽度自动在 1～3 列间重排。把固定两列改成 repeat(auto-fill, minmax(200px, 1fr))，这就是正文 3.7 的黄金组合。",
       code: STEP3_CODE,
     },
     {
       id: "step4",
       label: "④ 响应式挑战",
-      brief: "用宽度按钮切到 375px 看看：标题太大、卡片太挤。写媒体查询修复它，再切回 820px 确认宽屏不受影响。",
+      brief: "预期效果：切到 375px 后标题变小、卡片叠成一列、hero 变矮；切回 820px 一切复原。用 @media (max-width: 640px) 包住三条规则（正文 3.8 节语法拆解）。",
       code: STEP4_CODE,
     },
   ],

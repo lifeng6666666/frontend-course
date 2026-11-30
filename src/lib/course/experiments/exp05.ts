@@ -182,9 +182,11 @@ export default defineConfig({
   ],
 };
 
+// 四组任务逐一对应正文小节：5.3 创建工程 → 5.4 安装依赖 → 5.5 启动与 HMR → 5.6 加载链
 export const EXP5_TASKS = [
-  "回放完成后，在虚拟文件树里找到 package.json：三条 npm 命令分别对应 scripts 里的哪几行？",
-  "找到 index.html：页面唯一的挂载点是什么？main.tsx 把应用渲染到了哪里？",
-  "找到 App.tsx：state 变量叫什么？点击按钮后发生了什么？",
+  "对应 5.3：回放第 1 段 npm create vite 之后，工程里生成了哪些文件？去虚拟文件树逐个点开核对",
+  "对应 5.4：回放第 2 段 npm install——在 package.json 里找到 scripts 三条命令，说出 npm run dev 实际执行的是哪一行",
+  "对应 5.5：回放第 3 段 npm run dev——终端里的 hmr update /src/App.tsx 那一行是什么意思？对应 Vite 的哪个角色？",
+  "对应 5.6：依次打开 index.html → src/main.tsx → src/App.tsx，用自己的话说清「页面 → 入口 → 组件」的加载链",
   "思考：为什么 index.html 里没有引用 main.tsx 的完整路径也能跑？（答案在 vite.config.ts 与 Vite 的约定里）",
 ];

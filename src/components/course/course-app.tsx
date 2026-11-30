@@ -101,6 +101,11 @@ export function CourseApp() {
   const markVisited = useProgress((s) => s.markVisited);
 
   useEffect(() => {
+    // 水合完成后再从 localStorage 恢复学习进度（见 progress.ts 中 skipHydration 的说明），
+    // 保证 SSR HTML 与客户端首次渲染完全一致，避免 hydration mismatch。
+    // Promise.resolve + catch：即使存储里的 JSON 已损坏导致解析抛错，
+    // 也只当作"无进度"处理，绝不让恢复流程把页面打崩。
+    void Promise.resolve(useProgress.persist.rehydrate()).catch(() => {});
     const apply = () => setView(parseHash());
     apply();
     window.addEventListener("hashchange", apply);

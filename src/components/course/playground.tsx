@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import CodeMirror from "@uiw/react-codemirror";
 import { html as htmlLang } from "@codemirror/lang-html";
@@ -70,6 +70,18 @@ export function Playground({ experiment }: { experiment: Experiment }) {
   const editorHeight = `${height}px`;
   const showPanels = Boolean(experiment.console || experiment.net);
 
+  // 草稿镜像：在 effect 中同步（渲染期间写 ref 违反 react-hooks/refs 规则）。
+  // effects 按声明顺序执行，因此下面的切换副作用运行时读到的已是最新草稿；
+  // 不把 drafts 放进切换副作用的依赖，否则每次按键都会重建沙箱。
+  const draftsRef = useRef(drafts);
+  useEffect(() => {
+    draftsRef.current = drafts;
+  }, [drafts]);
+
+  // 组装某个步骤的沙箱文档：优先使用编辑器当前草稿，没有草稿时回退到初始代码
+  const docWithDraft = (step: ExperimentStep): string =>
+    docFor({ ...step, code: drafts[step.id] ?? step.code }, experiment.mode);
+
   // 捕获 iframe 内探针上报的消息
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -116,20 +128,22 @@ export function Playground({ experiment }: { experiment: Experiment }) {
     }
   }, []);
 
-  // 首次挂载 + 切换步骤时加载对应沙箱
+  // 首次挂载 + 切换步骤时加载对应沙箱（读取该步骤的当前草稿，编辑成果不会因切换而丢失）
   useEffect(() => {
     let alive = true;
-    pushSandbox(docFor(experiment.steps[activeIdx], experiment.mode)).then((url) => {
+    const step = experiment.steps[activeIdx];
+    const code = draftsRef.current[step.id] ?? step.code;
+    pushSandbox(docFor({ ...step, code }, experiment.mode)).then((url) => {
       if (alive) setPreviewUrl(url);
     });
     return () => {
       alive = false;
     };
-  }, [activeIdx, pushSandbox]);
+  }, [activeIdx, pushSandbox, experiment.mode]);
 
   const run = () => {
     clearPanels();
-    pushSandbox(docFor(activeStep, experiment.mode)).then((url) => setPreviewUrl(url));
+    pushSandbox(docWithDraft(activeStep)).then((url) => setPreviewUrl(url));
     markExperiment(experiment.id);
   };
 

@@ -14,7 +14,7 @@ interface QuoteStore {
 }
 
 declare global {
-  var __courseQuoteStore: QuoteStore | undefined;
+  var __courseQuoteStoreV2: QuoteStore | undefined;
 }
 
 const SEED: Omit<Quote, "id">[] = [
@@ -27,7 +27,7 @@ const SEED: Omit<Quote, "id">[] = [
   { text: "世上本没有路，走的人多了，也便成了路。", author: "鲁迅" },
 ];
 
-const store = (globalThis.__courseQuoteStore ??= {
+const store = (globalThis.__courseQuoteStoreV2 ??= {
   quotes: SEED.map((q, i) => ({ ...q, id: i + 1 })),
   nextId: SEED.length + 1,
 });
